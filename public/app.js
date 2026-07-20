@@ -425,23 +425,32 @@ function exportFilename(group) {
 async function exportRecords() {
   const group = currentGroup();
   if (!group) return;
-  if (tauriInvoke) {
-    const outputPath = await invoke("export_records_to_application_dir", { groupId: group.id, store });
-    showToast(`${group.name} 已导出到 ${outputPath}`);
-    return;
-  }
+  elements.exportButton.disabled = true;
 
-  const contents = await invoke("export_records_text", { groupId: group.id, store });
-  const blob = new Blob([contents], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = exportFilename(group);
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  showToast(`${group.name} 导出文件已生成`);
+  try {
+    if (tauriInvoke) {
+      const outputPath = await invoke("export_records_to_application_dir", { groupId: group.id, store });
+      showToast(`${group.name} 已导出到 ${outputPath}`);
+      return;
+    }
+
+    const contents = await invoke("export_records_text", { groupId: group.id, store });
+    const blob = new Blob([contents], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = exportFilename(group);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(`${group.name} 导出文件已生成`);
+  } catch (error) {
+    console.error(error);
+    showToast(`导出失败：${String(error)}`);
+  } finally {
+    elements.exportButton.disabled = false;
+  }
 }
 
 async function bootstrap() {

@@ -1,6 +1,6 @@
 [package]
 name = "github-account-manager-lite"
-version = "0.1.0"
+version = "0.1.1"
 description = "A lightweight portable account manager with platform groups."
 authors = ["Codex"]
 edition = "2021"

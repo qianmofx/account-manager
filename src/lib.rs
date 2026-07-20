@@ -67,9 +67,17 @@ fn export_filename(group_name: &str) -> String {
     )
 }
 
+fn application_directory() -> Result<PathBuf, String> {
+    let executable = std::env::current_exe()
+        .map_err(|error| format!("failed to locate application executable: {error}"))?;
+    executable
+        .parent()
+        .map(PathBuf::from)
+        .ok_or_else(|| "failed to locate application directory".to_string())
+}
+
 #[tauri::command]
 fn export_records_to_application_dir(
-    app: AppHandle,
     group_id: String,
     store: AccountStore,
 ) -> Result<String, String> {
@@ -79,14 +87,23 @@ fn export_records_to_application_dir(
         .find(|group| group.id == group_id)
         .ok_or_else(|| "请选择有效的平台分组".to_string())?;
     let contents = export_records_text(&group_id, &store)?;
-    let directory = app
-        .path()
-        .executable_dir()
-        .map_err(|error| format!("获取软件所在目录失败：{error}"))?;
+    let directory = application_directory()?;
+    fs::create_dir_all(&directory)
+        .map_err(|error| format!("failed to create application directory: {error}"))?;
     let path = directory.join(export_filename(&group.name));
     fs::write(&path, contents)
         .map_err(|error| format!("导出失败：{} ({error})", path.display()))?;
     Ok(path.display().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::application_directory;
+
+    #[test]
+    fn application_directory_resolves_the_running_executable_directory() {
+        assert!(application_directory().expect("application directory").is_dir());
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
