@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>账号管理</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local account book</p>
+          <h1>账号管理</h1>
+        </div>
+        <div class="toolbar" aria-label="账号操作">
+          <input id="searchInput" class="search-input" type="search" placeholder="搜索当前平台账号" autocomplete="off" />
+          <button id="importButton" class="button secondary" type="button">导入</button>
+          <button id="exportButton" class="button secondary" type="button">导出</button>
+          <button id="addButton" class="button primary" type="button">新增账号</button>
+          <input id="importInput" type="file" accept=".txt,text/plain" hidden />
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="账号管理工作区">
+        <aside class="group-sidebar" aria-label="平台分组">
+          <div class="sidebar-head">
+            <div>
+              <span class="section-label">平台</span>
+              <strong id="groupCount">0 个分组</strong>
+            </div>
+            <button id="addGroupButton" class="icon-button" type="button" aria-label="新增平台" title="新增平台">+</button>
+          </div>
+          <nav id="groupsList" class="group-list" aria-label="平台列表"></nav>
+          <div id="groupsEmptyState" class="sidebar-empty" hidden>
+            <strong>还没有平台</strong>
+            <span>先创建平台，再录入账号。</span>
+          </div>
+        </aside>
+
+        <section class="content-panel" aria-label="账号列表">
+          <div class="content-head">
+            <div>
+              <p id="currentGroupLabel" class="section-label">未选择平台</p>
+              <h2 id="currentGroupName">创建一个平台开始管理</h2>
+            </div>
+            <div class="group-actions">
+              <button id="renameGroupButton" class="button secondary compact" type="button">重命名</button>
+              <button id="deleteGroupButton" class="button secondary danger compact" type="button">删除平台</button>
+            </div>
+          </div>
+
+          <div class="list-meta">
+            <span id="recordCount">0 个账号</span>
+            <span id="storageStatus">本地保存</span>
+          </div>
+          <div id="tableWrap" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>账号</th>
+                  <th>密码</th>
+                  <th class="actions-col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty-state" hidden>
+            <strong id="emptyTitle">还没有账号</strong>
+            <span id="emptyDescription">新增一条，或导入 txt 文件。</span>
+            <div id="emptyActions" class="empty-actions">
+              <button id="emptyAddButton" class="button primary" type="button">新增账号</button>
+              <button id="emptyImportButton" class="button secondary" type="button">导入</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="groupDialog" class="dialog">
+      <form id="groupForm">
+        <div class="dialog-head">
+          <h2 id="groupDialogTitle">新增平台</h2>
+          <button id="closeGroupDialogButton" class="icon-button" type="button" aria-label="关闭" title="关闭">×</button>
+        </div>
+        <label>
+          <span>平台名称</span>
+          <input id="groupNameField" required maxlength="80" autocomplete="off" placeholder="例如 GitHub、Google、Steam" />
+        </label>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" id="cancelGroupDialogButton">取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="recordDialog" class="dialog">
+      <form id="recordForm">
+        <div class="dialog-head">
+          <h2 id="dialogTitle">新增账号</h2>
+          <button id="closeDialogButton" class="icon-button" type="button" aria-label="关闭" title="关闭">×</button>
+        </div>
+        <label>
+          <span>平台</span>
+          <select id="recordGroupField" required></select>
+        </label>
+        <label>
+          <span>账号</span>
+          <input id="accountField" required autocomplete="username" />
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="passwordField" type="text" required autocomplete="current-password" />
+        </label>
+        <div class="dialog-actions">
+          <button class="button secondary" type="button" id="cancelDialogButton">取消</button>
+          <button class="button primary" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

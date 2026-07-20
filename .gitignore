@@ -1,0 +1,8 @@
+/target
+/gen
+/.superpowers
+/.preview-server.cjs
+/.preview-server.*.log
+/gh-auth.*
+/*.exe
+*.pdb
